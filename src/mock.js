@@ -1,4 +1,4 @@
-// SYNTHETIC mock stacks, used only by `npm run mock` to prove the harness executes end to end.
+// Vasan -- SYNTHETIC mock stacks, used only by `npm run mock` to prove the harness executes end to end.
 //
 // !!! Every probability and latency below is INVENTED to exercise code paths and to make the
 // !!! report non-degenerate. They are NOT measurements of any vendor, model or paper result.
