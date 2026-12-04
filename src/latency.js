@@ -1,7 +1,7 @@
 // Per-turn stage decomposition. Treats latency as an observable pipeline rather than one
 // number. Real, not a stub; the adapters must emit the timestamped events it consumes.
 //
-// Event types, in the order they should occur within one agent turn (all in ms, same clock):
+// Vasan -- Event types, in the order they should occur within one agent turn (all in ms, same clock):
 //   user_speech_end   : the CALLER stopped speaking (ground truth from the simulator's audio)
 //   endpoint_decision : the system decided the turn is over  (end-of-turn detection)
 //   stt_final         : final transcript available           (cascaded stacks only)
