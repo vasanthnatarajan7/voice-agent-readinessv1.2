@@ -2,7 +2,7 @@
 // ElevenLabs STT): text, voice_clean, voice_noise, voice_phone. `realtime_s2s` and voice_interrupt /
 // voice_accent / non-English voices are NOT implemented and are skipped, never scored.
 //
-// An adapter plays ONE full call episode for one task under one condition:
+// Vasan -- An adapter plays ONE full call episode for one task under one condition:
 //
 //   async runEpisode({ task, condition, lang, backend, seed }) -> {
 //     transferred: boolean,          // did the agent call transfer_to_human
