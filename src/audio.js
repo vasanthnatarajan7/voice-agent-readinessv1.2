@@ -1,4 +1,4 @@
-// Speech I/O for the cascaded stack: Deepgram Aura TTS (REST) and ElevenLabs Scribe STT (batch REST).
+// Vasan -- Speech I/O for the cascaded stack: Deepgram Aura TTS (REST) and ElevenLabs Scribe STT (batch REST).
 // Endpoints/params per vendor docs read 2026-10-21:
 //   Deepgram  POST https://api.deepgram.com/v1/speak?model=...&encoding=linear16&container=wav&sample_rate=16000
 //             header "Authorization: Token <key>", JSON body {"text": "..."}; response body is streamed audio.
