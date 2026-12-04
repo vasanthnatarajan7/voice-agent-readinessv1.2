@@ -9,7 +9,7 @@
 // Then per (stack, language, condition) cell: pass@1 with Wilson CI, handoff completeness,
 // TTFA and per-stage latency, and retention vs the `text` cell of the same stack+language.
 //
-// Cost controls: --merge adds/replaces only the cells you run in the existing results file (so a
+// Vasan -- Cost controls: --merge adds/replaces only the cells you run in the existing results file (so a
 // finished text control is reused, not re-run); results are written after every cell; the run stops
 // early after 3 consecutive auth/billing errors (401/402/403) or when --budget-tokens is exceeded;
 // token usage is recorded (multiply by the vendor's current prices yourself).
