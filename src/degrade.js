@@ -4,7 +4,7 @@
 //           model of any specific environment.
 //   phone : telephony round trip: 300-3400 Hz bandpass, 8 kHz resample, G.711 mu-law companding,
 //           resample back to the original rate (so the STT sees what a narrowband phone leg delivers).
-// Deterministic given a seed. Tested in test/degrade.test.mjs.
+// Vasan -- Deterministic given a seed. Tested in test/degrade.test.mjs.
 
 import { rng } from "./stats-rng.js";
 
