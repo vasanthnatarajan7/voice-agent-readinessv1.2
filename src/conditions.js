@@ -2,7 +2,7 @@
 // no audio in the loop. Everything else adds one thing real phone traffic does to an agent.
 // Retention = voice pass rate / text pass rate (per stack, per language).
 //
-// Descriptors only. voice_noise and voice_phone are implemented in src/degrade.js; voice_interrupt
+// Vasan -- Descriptors only. voice_noise and voice_phone are implemented in src/degrade.js; voice_interrupt
 // (barge-in) and voice_accent are not implemented yet and are skipped, not scored.
 
 export const CONDITIONS = [
