@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Voice Agent Readiness — text-to-voice gap, measured</title>
+<meta name="description" content="A reproducible harness that measures whether a contact-center voice agent survives going from text to voice. One published run, Wilson confidence intervals, open source." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg:#08080e; --bg2:#0f0f18; --bg3:#14141f; --bg4:#1a1a28;
+    --border:rgba(255,255,255,0.06); --border2:rgba(255,255,255,0.1);
+    --text:#eceaf8; --text2:#9896b4; --text3:#4e4d68;
+    --accent:#7c6eff; --accent2:#a89fff;
+    --green:#1fd6a0; --green-bg:rgba(31,214,160,0.08); --green-border:rgba(31,214,160,0.2);
+    --amber:#f0a030; --amber-bg:rgba(240,160,48,0.1); --amber-border:rgba(240,160,48,0.25);
+    --red:#ff4f4f; --red-bg:rgba(255,79,79,0.08); --red-border:rgba(255,79,79,0.25);
+  }
+  * { box-sizing:border-box; }
+  html { background:var(--bg); }
+  body {
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:'DM Sans', sans-serif; font-weight:400; font-size:15px; line-height:1.6;
+    position:relative;
+  }
+  body::before {
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+    background-image:
+      linear-gradient(rgba(124,110,255,0.018) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(124,110,255,0.018) 1px, transparent 1px);
+    background-size:40px 40px;
+  }
+  a { color:var(--accent2); text-decoration:none; }
+  a:hover { text-decoration:underline; }
+  code, .mono { font-family:'IBM Plex Mono', monospace; }
+  header {
+    position:sticky; top:0; z-index:10; height:52px; display:flex; align-items:center; justify-content:space-between;
+    padding:0 1.75rem; backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px);
+    background:rgba(8,8,14,0.72); border-bottom:0.5px solid var(--border2);
+  }
+  .logo { font-family:'Syne', sans-serif; font-weight:800; font-size:0.95rem; letter-spacing:-0.01em; }
+  .header-right { display:flex; align-items:center; gap:0.75rem; }
+  .badge {
+    font-family:'IBM Plex Mono', monospace; font-size:10px; letter-spacing:0.05em; text-transform:uppercase;
+    padding:5px 10px; border-radius:3px; border:0.5px solid var(--border2); color:var(--text2);
+  }
+  .outline-link {
+    font-family:'IBM Plex Mono', monospace; font-size:11px; padding:6px 12px; border-radius:4px;
+    border:1px solid var(--border2); color:var(--text);
+  }
+  .outline-link:hover { border-color:var(--accent); text-decoration:none; color:var(--accent2); }
+  main { position:relative; z-index:1; max-width:980px; margin:0 auto; padding:80px 1.75rem 5rem; }
+  .hero { text-align:center; margin-bottom:4.5rem; }
+  .eyebrow {
+    display:inline-block; font-family:'IBM Plex Mono', monospace; font-size:10px; letter-spacing:0.12em;
+    text-transform:uppercase; color:var(--accent2); background:rgba(124,110,255,0.08);
+    border:0.5px solid rgba(124,110,255,0.25); border-radius:999px; padding:6px 14px; margin-bottom:1.5rem;
+  }
+  h1 {
+    font-family:'Syne', sans-serif; font-weight:800; letter-spacing:-0.02em; line-height:1.15;
+    font-size:clamp(1.75rem, 4.5vw, 3rem); margin:0 0 1.25rem;
+  }
+  h1 .accent-red { color:var(--red); }
+  .subtitle { color:var(--text2); max-width:560px; margin:0 auto 1.75rem; font-weight:300; font-size:1rem; }
+  .notebook-badge {
+    display:inline-flex; align-items:center; gap:8px; font-family:'IBM Plex Mono', monospace; font-size:11px;
+    color:var(--amber); background:var(--amber-bg); border:0.5px solid var(--amber-border);
+    border-radius:6px; padding:7px 14px;
+  }
+  section { margin-bottom:3.5rem; }
+  .section-label {
+    display:flex; align-items:center; gap:0.75rem; font-family:'IBM Plex Mono', monospace; font-size:10px;
+    letter-spacing:0.1em; text-transform:uppercase; color:var(--text3); margin-bottom:1rem;
+  }
+  .section-label::after { content:""; flex:1; height:0.5px; background:var(--border2); }
+  .card { border:0.5px solid var(--border2); border-radius:12px; overflow:hidden; background:var(--bg); }
+  .card-head {
+    background:var(--bg2); padding:0.9rem 1.25rem; display:flex; align-items:baseline; justify-content:space-between;
+    border-bottom:0.5px solid var(--border);
+  }
+  .card-head h3 { margin:0; font-family:'Syne', sans-serif; font-weight:700; font-size:1rem; }
+  .card-head .meta { font-family:'IBM Plex Mono', monospace; font-size:10px; color:var(--text3); }
+  .card-body { padding:1.25rem; }
+  .card-body p { margin:0 0 0.9rem; color:var(--text2); font-weight:300; }
+  .card-body p:last-child { margin-bottom:0; }
+  table { width:100%; border-collapse:collapse; font-size:13.5px; }
+  th { text-align:left; font-family:'IBM Plex Mono', monospace; font-size:10px; letter-spacing:0.06em;
+    text-transform:uppercase; color:var(--text3); font-weight:400; padding:0 0.6rem 0.6rem; }
+  td { padding:0.55rem 0.6rem; border-top:0.5px solid var(--border); font-family:'IBM Plex Mono', monospace; font-size:12.5px; }
+  td:first-child, th:first-child { padding-left:0; font-family:'DM Sans', sans-serif; font-weight:500; }
+  .chip {
+    display:inline-block; font-family:'IBM Plex Mono', monospace; font-size:10px; padding:2px 8px; border-radius:4px;
+  }
+  .chip.zero { background:var(--bg3); color:var(--text2); border:0.5px solid var(--border2); }
+  .takeaway-grid { display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-top:1rem; }
+  .takeaway {
+    background:var(--bg2); border:0.5px solid var(--border2); border-radius:10px; padding:1rem 1.1rem;
+  }
+  .takeaway .arrow { color:var(--accent); font-weight:700; margin-right:6px; }
+  .takeaway .t-title { font-weight:500; margin-bottom:0.35rem; }
+  .takeaway .t-body { color:var(--text2); font-size:13px; font-weight:300; }
+  .limits-list { margin:0; padding-left:1.1rem; color:var(--text2); font-weight:300; }
+  .limits-list li { margin-bottom:0.6rem; }
+  .limits-list li:last-child { margin-bottom:0; }
+  .limits-list code { color:var(--accent2); font-size:12px; }
+  pre {
+    background:var(--bg2); border:0.5px solid var(--border2); border-radius:8px; padding:1rem 1.1rem;
+    overflow-x:auto; font-size:12.5px; line-height:1.7; color:var(--text);
+  }
+  pre .cmt { color:var(--text3); }
+  .insight {
+    background:var(--bg2); border:0.5px solid var(--border2); border-radius:10px; padding:1.1rem 1.25rem;
+    margin-top:1rem; font-weight:300; color:var(--text2);
+  }
+  .insight strong { color:var(--text); font-weight:500; }
+  .insight code { color:var(--accent2); }
+  footer {
+    position:relative; z-index:1; border-top:0.5px solid var(--border2); margin-top:2rem;
+    padding:1.5rem 1.75rem; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.75rem;
+    max-width:980px; margin-left:auto; margin-right:auto;
+  }
+  .tags { display:flex; gap:0.6rem; flex-wrap:wrap; }
+  .tag { font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--text3); }
+  .foot-note { font-family:'IBM Plex Mono', monospace; font-size:10.5px; color:var(--text3); }
+  @media (max-width:640px) {
+    .takeaway-grid { grid-template-columns:1fr; }
+    header .badge { display:none; }
+    table { font-size:12px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">VOICE AGENT READINESS</div>
+  <div class="header-right">
+    <span class="badge">OPEN SOURCE</span>
+    <a class="outline-link" href="https://github.com/vasanthnatarajan7/voice-agent-readinessv1.2" target="_blank" rel="noopener">Source →</a>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <span class="eyebrow">Research notebook · Open source harness</span>
+    <h1>Does your voice agent survive going from text to <span class="accent-red">voice</span>?</h1>
+    <p class="subtitle">A reproducible harness that plays the same contact-center tasks through a text control and three voice conditions, scores them by the end state of a mock backend, and reports the text-to-voice gap with real confidence intervals — not a vibe check.</p>
+    <span class="notebook-badge">● one published run · 2026-10-22 · 160 episodes · 8 tasks</span>
+  </div>
+
+  <section>
+    <div class="section-label">What this measures</div>
+    <div class="card">
+      <div class="card-head"><h3>Method</h3><span class="meta">tasks.js · score.js · conditions.js</span></div>
+      <div class="card-body">
+        <p>Eight small contact-center tasks (an address change, a payment plan, a dispute, a reschedule, two cases that should hand off to a human) run through the same agent prompt and the same tools, under a <strong style="color:var(--text)">text control</strong> and three <strong style="color:var(--text)">voice conditions</strong>: clean synthetic speech, speech with synthetic pink noise at 10 dB SNR, and a simulated phone leg (300–3400 Hz band, 8 kHz, G.711 mu-law).</p>
+        <p>A task passes when the backend ends in the <strong style="color:var(--text)">expected end state</strong> — right fields changed, nothing else touched, human transfer only where required and with the right reason — not by grading the transcript's wording. Pass rates get a Wilson 95% confidence interval; the voice-minus-text gap gets its own interval so "no detected loss" and "proven no loss" don't get confused with each other. Handoff packets are scored separately on six required fields.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-label">Results — one run, 2026-10-22</div>
+    <div class="card">
+      <div class="card-head"><h3>Pass rate by condition</h3><span class="meta">agent: claude-sonnet-5-5 · caller: claude-haiku-5-5</span></div>
+      <div class="card-body">
+        <table>
+          <thead><tr><th>Condition</th><th>Passed</th><th>Pass rate (95% CI)</th><th>Voice − text (95% CI)</th><th>Handoff packet</th></tr></thead>
+          <tbody>
+            <tr><td>text (control)</td><td>35/40</td><td>88% (74–95%)</td><td><span class="chip zero">—</span></td><td>90%</td></tr>
+            <tr><td>voice, clean</td><td>34/40</td><td>85% (71–93%)</td><td><span class="chip zero">−3 (−18 to +13)</span></td><td>100%</td></tr>
+            <tr><td>voice, noise 10dB SNR</td><td>39/40</td><td>98% (87–100%)</td><td><span class="chip zero">+10 (−3 to +24)</span></td><td>90%</td></tr>
+            <tr><td>voice, phone (G.711)</td><td>33/40</td><td>83% (68–91%)</td><td><span class="chip zero">−5 (−21 to +11)</span></td><td>100%</td></tr>
+          </tbody>
+        </table>
+        <div class="takeaway-grid">
+          <div class="takeaway">
+            <div class="t-title"><span class="arrow">→</span>No detected loss ≠ proven zero loss</div>
+            <div class="t-body">Every voice-minus-text interval includes zero. With n=40 per cell the intervals are roughly ±14 points — wide enough to hide a real gap.</div>
+          </div>
+          <div class="takeaway">
+            <div class="t-title"><span class="arrow">→</span>The simulator moved more than the audio</div>
+            <div class="t-body">Swapping the caller-simulator model (same agent, same tasks) moved the text baseline 96% → 63% → 88% across development — bigger swings than any voice condition produced.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-label">What's new — bring your own LLM provider</div>
+    <div class="card">
+      <div class="card-head"><h3>Provider-agnostic agent + simulator</h3><span class="meta">src/openai.js · src/adapters.js · src/sim.js</span></div>
+      <div class="card-body">
+        <p>The harness originally only spoke to Anthropic's Messages API. It now has a real OpenAI Chat Completions adapter alongside it — same interface, translated transparently, so the rest of the harness never has to know which provider is in use. <code style="font-family:'IBM Plex Mono',monospace;color:var(--accent2)">LLM_PROVIDER</code> and <code style="font-family:'IBM Plex Mono',monospace;color:var(--accent2)">SIM_LLM_PROVIDER</code> can each be set to <code style="font-family:'IBM Plex Mono',monospace;color:var(--accent2)">anthropic</code> or <code style="font-family:'IBM Plex Mono',monospace;color:var(--accent2)">openai</code> independently — so you can run a Claude agent against a GPT caller, or the reverse.</p>
+        <p>Ran the full text + 3-voice-condition suite tonight through the new provider-switch code path:</p>
+        <table>
+          <thead><tr><th>Condition</th><th>Passed</th><th>Pass rate (95% CI)</th><th>Handoff packet</th></tr></thead>
+          <tbody>
+            <tr><td>text (control)</td><td>40/40</td><td>100% (91–100%)</td><td>100%</td></tr>
+            <tr><td>voice, clean</td><td>37/40</td><td>93% (80–97%)</td><td>100%</td></tr>
+            <tr><td>voice, noise 10dB SNR</td><td>36/40</td><td>90% (77–96%)</td><td>100%</td></tr>
+            <tr><td>voice, phone (G.711)</td><td>39/40</td><td>98% (87–100%)</td><td>98%</td></tr>
+          </tbody>
+        </table>
+        <div class="insight"><strong>Not comparable to the table above.</strong> Both the agent and the simulated caller in this run are the same smaller model, <code>claude-haiku-4-5-20251001</code> — a different model generation, and the same model playing both roles, unlike the Sonnet-agent / Haiku-caller split used for the published Oct 22 numbers. The CHANGELOG already shows the simulator alone can swing the text baseline by 30+ points; changing both sides at once makes this its own setup, not an update to the one above. OpenAI itself only got partial exercise here too — the run hit a billing-quota limit a few dozen calls in and fell back to Anthropic for the rest, so this confirms the provider-switch code works end to end, not that GPT models specifically hold up under voice degradation.</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-label">What this does not show you</div>
+    <div class="card">
+      <div class="card-body">
+        <ul class="limits-list">
+          <li><strong style="color:var(--text)">Batch pipeline.</strong> The caller's whole utterance is synthesized, transcribed, answered, then spoken — no turn-taking, barge-in or endpointing. This harness tests whether transcription breaks the task, not full-duplex behavior.</li>
+          <li><strong style="color:var(--text)">LLM simulator confound.</strong> The caller model and its prompt can move the baseline more than the audio does — report either number with the other.</li>
+          <li><strong style="color:var(--text)">Synthetic conditions.</strong> Pink noise, not recorded environments; eight generic tasks; English only; one run.</li>
+          <li><strong style="color:var(--text)">Scoring choices are choices.</strong> What counts as an "unnecessary handoff," how addresses are compared — all documented in <code>score.js</code> and <code>CHANGELOG.md</code>, not hidden in the number.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-label">Run it yourself</div>
+    <div class="card">
+      <div class="card-body">
+        <p>Bring your own API keys (Anthropic and/or OpenAI for the agent/simulator, Deepgram for TTS, ElevenLabs for STT). No vendor affiliation, no sponsored numbers — it runs against whatever you plug in.</p>
+        <pre><span class="cmt"># clone, install, smoke test with invented numbers (no keys needed)</span>
+git clone https://github.com/vasanthnatarajan7/voice-agent-readinessv1.2
+cd voice-agent-readinessv1.2 &amp;&amp; npm install
+npm run mock
+
+<span class="cmt"># real run: fill in .env, then</span>
+cp .env.example .env
+npm run bench:voice</pre>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="tags">
+    <span class="tag">#VoiceAI</span>
+    <span class="tag">#ContactCenter</span>
+    <span class="tag">#LLMEval</span>
+    <span class="tag">#OpenSource</span>
+  </div>
+  <div class="foot-note">Built independently, on my own time and budget. Not affiliated with or sponsored by any vendor named here.</div>
+</footer>
+</body>
+</html>

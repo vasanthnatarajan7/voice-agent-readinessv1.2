@@ -1,0 +1,21 @@
+{
+  "name": "voice-agent-readiness",
+  "version": "0.1.0",
+  "private": false,
+  "description": "Contact-center voice agent readiness harness: text-vs-voice retention, per-stage latency (TTFA), handoff-packet completeness, per-language gap, on your own tasks.",
+  "type": "module",
+  "scripts": {
+    "bench": "node --env-file=.env src/run.js",
+    "mock": "node src/run.js --mock",
+    "report": "node src/report.js",
+    "check": "node --check src/stats.js && node --check src/stats-rng.js && node --check src/tasks.js && node --check src/score.js && node --check src/latency.js && node --check src/conditions.js && node --check src/adapters.js && node --check src/mock.js && node --check src/run.js && node --check src/report.js && node --check src/anthropic.js && node --check src/openai.js && node --check src/sim.js && node --check src/audio.js && node --check src/degrade.js && node --check src/analyze.js",
+    "bench:text": "node --env-file=.env src/run.js --only cascaded --conditions text --reps 10",
+    "bench:voice": "node --env-file=.env src/run.js --only cascaded --conditions text,voice_clean,voice_noise,voice_phone --reps 5 --concurrency 3 --merge --budget-tokens 3000000",
+    "test:degrade": "node test/degrade.test.mjs",
+    "report:mock": "node src/report.js mock",
+    "analyze": "node src/analyze.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
